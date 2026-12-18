@@ -1,0 +1,2 @@
+# PowerShell スクリプトは BOM と改行をそのまま保つ（Windows PowerShell 5.1 で日本語を読むため）
+*.ps1 -text

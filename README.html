@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>開発セットアップガイド</title>
+<style>
+:root {
+  --bg: #f7f7f5;
+  --panel: #ffffff;
+  --text: #1f2328;
+  --muted: #5d6470;
+  --line: #e3e3de;
+  --accent: #b5532f;
+  --accent-soft: #f6e7df;
+  --note: #fff8e6;
+  --note-line: #e8c870;
+  --warn: #fdeeee;
+  --warn-line: #e09a9a;
+  --code-bg: #f1f1ed;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17181a;
+    --panel: #1f2023;
+    --text: #e8e6e3;
+    --muted: #a3a7ad;
+    --line: #34363a;
+    --accent: #e3825c;
+    --accent-soft: #3a2a23;
+    --note: #2d2818;
+    --note-line: #8a7433;
+    --warn: #321f1f;
+    --warn-line: #8a4a4a;
+    --code-bg: #2a2b2f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17181a;
+  --panel: #1f2023;
+  --text: #e8e6e3;
+  --muted: #a3a7ad;
+  --line: #34363a;
+  --accent: #e3825c;
+  --accent-soft: #3a2a23;
+  --note: #2d2818;
+  --note-line: #8a7433;
+  --warn: #321f1f;
+  --warn-line: #8a4a4a;
+  --code-bg: #2a2b2f;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", "Meiryo", system-ui, sans-serif;
+  line-height: 1.75;
+  font-size: 16px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  max-width: 1120px;
+  margin: 0 auto;
+  gap: 40px;
+  padding: 32px 24px 80px;
+}
+nav {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  font-size: 14px;
+}
+nav .brand { font-weight: 700; margin-bottom: 12px; }
+nav ol { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--line); }
+nav a {
+  display: block;
+  padding: 4px 12px;
+  color: var(--muted);
+  text-decoration: none;
+  margin-left: -2px;
+  border-left: 2px solid transparent;
+}
+nav a:hover { color: var(--text); border-left-color: var(--accent); }
+main { min-width: 0; }
+header.hero {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 28px 28px 24px;
+  margin-bottom: 32px;
+}
+.hero h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.35; }
+.hero p { margin: 0; color: var(--muted); }
+.hero .lead { color: var(--text); margin-top: 14px; font-size: 17px; }
+.date { font-size: 13px; color: var(--muted); margin-top: 10px; }
+section { margin-bottom: 44px; scroll-margin-top: 20px; }
+h2 {
+  font-size: 21px;
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+h2 .num { color: var(--accent); margin-right: 8px; }
+h3 { font-size: 17px; margin: 22px 0 8px; }
+p { margin: 0 0 12px; }
+ul { margin: 0 0 12px; padding-left: 1.3em; }
+li { margin-bottom: 4px; }
+code {
+  font-family: "Cascadia Mono", Consolas, "BIZ UDGothic", monospace;
+  background: var(--code-bg);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  word-break: break-all;
+}
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 14px;
+}
+pre code { background: none; padding: 0; word-break: normal; }
+.table-wrap { overflow-x: auto; margin: 0 0 14px; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 15px;
+}
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--code-bg); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+.steps { list-style: none; padding: 0; margin: 0 0 14px; counter-reset: step; }
+.steps li {
+  counter-increment: step;
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px 14px 60px;
+  margin-bottom: 10px;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.steps li strong { display: block; margin-bottom: 2px; }
+.steps li span { color: var(--muted); font-size: 15px; }
+.callout {
+  border-left: 4px solid var(--note-line);
+  background: var(--note);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 0 0 14px;
+}
+.callout.warn { border-left-color: var(--warn-line); background: var(--warn); }
+.callout .title { font-weight: 700; display: block; margin-bottom: 4px; }
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.say {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 0 0 14px;
+}
+.say .bubble { font-size: 20px; font-weight: 700; }
+button.copy {
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+button.copy:hover { border-color: var(--accent); }
+.badge {
+  display: inline-block;
+  font-size: 12px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.theme-toggle {
+  margin-top: 20px;
+  font-size: 13px;
+}
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 20px 16px 60px; gap: 0; }
+  nav { position: static; margin-bottom: 20px; }
+  nav ol { display: flex; flex-wrap: wrap; gap: 4px 0; border-left: none; }
+  nav a { border-left: none; padding: 2px 10px 2px 0; }
+  .hero h1 { font-size: 23px; }
+  header.hero { padding: 20px; }
+}
+@media print {
+  nav, button.copy, .theme-toggle { display: none; }
+  .layout { grid-template-columns: 1fr; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav aria-label="目次">
+    <div class="brand">開発セットアップガイド</div>
+    <ol>
+      <li><a href="#about">1. このキットについて</a></li>
+      <li><a href="#before">2. 始める前に</a></li>
+      <li><a href="#start">3. セットアップの始め方</a></li>
+      <li><a href="#you">4. 自分でやる操作</a></li>
+      <li><a href="#tools">5. 入る道具</a></li>
+      <li><a href="#settings">6. 設定されること</a></li>
+      <li><a href="#after">7. セットアップのあと</a></li>
+      <li><a href="#trouble">8. つまずきやすい所</a></li>
+      <li><a href="#files">9. キットの中身</a></li>
+    </ol>
+    <div class="theme-toggle"><button class="copy" type="button" id="themeBtn">表示：自動</button></div>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <h1>開発セットアップガイド</h1>
+      <p>Windows ＋ Claude Code で、開発環境をまとめてそろえる</p>
+      <p class="lead">Claude Code に <strong>1 行貼るだけ</strong>で、Claude が確認しながら順番に進めます。</p>
+      <div class="date">情報は 2026 年 12 月時点のものです</div>
+    </header>
+
+    <section id="about">
+      <h2><span class="num">1</span>このキットについて</h2>
+      <p>終わると、次のことができる状態になります。</p>
+      <ul>
+        <li>Claude に話しかけるだけで、ファイル作り・解析・調べ物ができる</li>
+        <li>作ったものを GitHub に保存・共有できる</li>
+        <li>Claude が作ったものを、Gemini にも確認させられる（ダブルチェック）</li>
+        <li>開発ツールが毎週自動で最新版になる</li>
+      </ul>
+      <p>道具はすべて無料です（Claude と Gemini は、有料プランだと長く・上位のモデルを使えます）。</p>
+    </section>
+
+    <section id="before">
+      <h2><span class="num">2</span>始める前に</h2>
+      <ol class="steps">
+        <li><strong>Claude デスクトップアプリを入れる</strong><span>claude.ai/download から Windows 版を入れて、Claude のアカウントでログインします。</span></li>
+        <li><strong>「Code」タブを開く</strong><span>アプリ左上の切り替えで「Code」を選びます。</span></li>
+        <li><strong>作業用フォルダ <code>C:\dev</code> を作る</strong><span>エクスプローラーで C ドライブを開き、新しいフォルダ「dev」を作ります。</span></li>
+      </ol>
+      <div class="callout">
+        <span class="title">OneDrive の中は使わない</span>
+        <p>デスクトップやドキュメント（OneDrive で同期される場所）を作業用フォルダにすると、同期中のファイルとぶつかったり、パスが長くなってツールが失敗したりします。<code>C:\dev</code> のような同期されない場所を使います。</p>
+      </div>
+    </section>
+
+    <section id="start">
+      <h2><span class="num">3</span>セットアップの始め方</h2>
+      <h3>いちばん簡単な方法：1 行貼るだけ</h3>
+      <p>Claude アプリの「新規作成」で <code>C:\dev</code> を選んでセッションを始め、次の 1 行を送ります。Claude がキットを取ってきて、そのまま進めます。</p>
+      <div class="say">
+        <span class="bubble" style="font-size:16px">https://github.com/shohe222/dev-setup-kit の SETUP.md の手順でセットアップして</span>
+        <button class="copy" type="button" data-copy="https://github.com/shohe222/dev-setup-kit の SETUP.md の手順でセットアップして">コピー</button>
+      </div>
+      <h3>ZIP で受け取った場合</h3>
+      <ol class="steps">
+        <li><strong>ZIP を展開する</strong><span>ZIP を右クリック →「すべて展開」→ 展開先を <code>C:\dev</code> にします。<code>C:\dev\dev-setup-kit</code> ができます。</span></li>
+        <li><strong>このフォルダでセッションを始める</strong><span>Claude アプリ左上の「新規作成」で <code>C:\dev\dev-setup-kit</code> を選びます。</span></li>
+        <li><strong>下の一言を送る</strong><span>あとは Claude が、何をするか説明しながら進めます。</span></li>
+      </ol>
+      <div class="say">
+        <span class="bubble">セットアップして</span>
+        <button class="copy" type="button" data-copy="セットアップして">コピー</button>
+      </div>
+      <p>すでに入っている道具や設定は、上書きせずにそのまま使います。かかる時間は 30 分〜1 時間ほどです（回線や、ログインにかかる時間しだい）。</p>
+    </section>
+
+    <section id="you">
+      <h2><span class="num">4</span>自分でやる操作</h2>
+      <p>Claude はパスワードやログインのコードを代わりに入力しません。次の場面では、画面の案内にそって自分で操作します。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>場面</th><th>やること</th></tr></thead>
+          <tbody>
+            <tr><td>「このアプリがデバイスに変更を加えることを許可しますか？」</td><td>「はい」を押す。画面の裏に隠れていることがあるので、止まったらタスクバーの点滅を見る</td></tr>
+            <tr><td>Git の名前とメールアドレス</td><td>Claude に聞かれたら答える。メールは GitHub で公開されるので、隠したい場合は GitHub の非公開アドレス（<code>…@users.noreply.github.com</code>）を使う</td></tr>
+            <tr><td>GitHub のアカウント作成・ログイン</td><td>ブラウザで GitHub にログインし、ターミナルに出たコードを入力して承認する</td></tr>
+            <tr><td>Antigravity CLI（Gemini）のログイン</td><td>ブラウザで Google アカウントを選んでログインし、表示されたコードをターミナルに貼る</td></tr>
+            <tr><td>自動アップデートの登録</td><td>Claude の説明を読んで、登録してよければ了承する</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <span class="title">ターミナルでの操作は、ターミナルをクリックしてから</span>
+        <p>Claude がターミナルのタブを開いて「Enter を押してください」と案内したときは、ターミナルの黒い部分をクリックしてからキーを押します。Claude のチャット欄に打っても、ターミナルには届きません。</p>
+      </div>
+    </section>
+
+    <section id="tools">
+      <h2><span class="num">5</span>入る道具</h2>
+      <p>すべて winget（Windows 11 に最初から入っているインストーラー）で入れます。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>道具</th><th>何に使うか</th></tr></thead>
+          <tbody>
+            <tr><td>Git</td><td>ファイルの変更履歴を残す。Claude Code が Windows で動くのに必須</td></tr>
+            <tr><td>GitHub CLI（gh）</td><td>GitHub への保存・共有</td></tr>
+            <tr><td>Node.js LTS</td><td>いろいろな開発ツールの土台</td></tr>
+            <tr><td>Python 3.13</td><td>解析・自動処理のスクリプト</td></tr>
+            <tr><td>Zed</td><td>軽いエディタ。ファイルを自分で見て直すときに使う</td></tr>
+            <tr><td>Antigravity CLI（agy）</td><td>Google の Gemini をターミナルから使う</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <span class="title">Gemini CLI は入れません</span>
+        <p>以前の Gemini CLI（<code>@google/gemini-cli</code>）は、2026 年 6 月から個人の Google アカウントではログインできなくなりました。後継の Antigravity CLI を入れます。</p>
+      </div>
+    </section>
+
+    <section id="settings">
+      <h2><span class="num">6</span>設定されること</h2>
+      <p>それぞれ、やるかどうかを Claude が確認してから進めます。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>設定</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td>Git の初期設定</td><td>名前・メール、ブランチ名の既定（main）、改行コード（autocrlf）</td></tr>
+            <tr><td>GitHub へのログイン</td><td>gh でログインし、push のたびにログインしなくて済むようにする</td></tr>
+            <tr><td>Antigravity CLI へのログイン</td><td>Google アカウントでログイン。Gemini の有料プランを使う場合は、契約したアカウントを選ぶ</td></tr>
+            <tr><td>Claude の共通ルール</td><td><code>%USERPROFILE%\.claude\CLAUDE.md</code> に「日本語で答える」「結論を先に」などを書く（すでにあれば上書きしない）</td></tr>
+            <tr><td>gemini-check スキル</td><td>Claude に「Gemini に確認して」と頼むと、Gemini に読み取り専用で見直してもらえる</td></tr>
+            <tr><td>自動アップデート</td><td>毎週月曜 12:00 に、6 つの道具を最新版にする（Windows のタスク スケジューラ）。PC が切れていたら次の起動時に実行</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="after">
+      <h2><span class="num">7</span>セットアップのあと</h2>
+      <h3>用事ごとにフォルダを分ける</h3>
+      <p>1 つの研究・1 つの用事につき 1 フォルダにして、<code>C:\dev</code> の下に並べます。Claude アプリの「新規作成」でそのフォルダを選んで始めると、前の作業と混ざりません。</p>
+<pre><code>C:\dev\
+├─ ○○研究室\
+│   ├─ CLAUDE.md        ← 研究室共通のルール
+│   └─ 卒業研究\
+│       ├─ CLAUDE.md    ← テーマ・データのルール
+│       ├─ 01_文献\
+│       ├─ 02_データ\
+│       └─ _作業用\
+└─ 自動アップデート\</code></pre>
+      <p>上の階層の CLAUDE.md も重ねて読まれるので、共通のルールは上に、個別のルールは下に書きます。ひな形は <code>templates\project-CLAUDE.md</code> にあります。</p>
+      <h3>よく使う頼み方</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>頼み方</th><th>何が起きるか</th></tr></thead>
+          <tbody>
+            <tr><td>「Gemini に確認して」</td><td>gemini-check スキルで、Gemini の意見をもらって Claude がまとめる</td></tr>
+            <tr><td>「C:\dev\自動アップデート\update-tools.ps1 を実行して、最新の結果.txt を見せて」</td><td>今すぐ道具を最新版にする</td></tr>
+            <tr><td>「今のルールを CLAUDE.md に足しておいて」</td><td>毎回守ってほしいことを書き足す</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <span class="title">C:\dev はクラウドに保存されない</span>
+        <p>C:\dev は同期されない場所なので、PC が壊れると消えます。大事なデータは OneDrive や Google ドライブにもコピーを残しておきます。</p>
+      </div>
+    </section>
+
+    <section id="trouble">
+      <h2><span class="num">8</span>つまずきやすい所</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>症状</th><th>どうするか</th></tr></thead>
+          <tbody>
+            <tr><td>入れたのに「見つかりません」と出る</td><td>ターミナルや Claude のセッションを開き直す。開いていた画面は、入れる前の設定のまま</td></tr>
+            <tr><td>途中で止まったまま進まない</td><td>管理者確認の画面が裏に隠れていないか、タスクバーの点滅を見る</td></tr>
+            <tr><td>Git / GitHub CLI で「504」</td><td>GitHub 側の一時的な不調。数十分おいてやり直す</td></tr>
+            <tr><td>Antigravity CLI で <code>token exchange failed</code></td><td>回線から Google の一部のサーバーに届いていないことがある。スマホのテザリングなど別の回線でログインする</td></tr>
+            <tr><td>ログインのコードが通らない</td><td>ログインを何回もやり直すと、古いコードは使えなくなる。今開いている画面で出たコードを使う</td></tr>
+            <tr><td>agy の起動画面に <code>Starter Quota</code></td><td>無料枠のアカウントでログインしている。有料プランのアカウントに切り替えるなら、agy で <code>/logout</code> してログインし直す（ブラウザはシークレットウィンドウが確実）</td></tr>
+            <tr><td>agy が勝手にファイルを書き換えそう</td><td>agy の既定は Auto モード。慣れるまでは Shift+Tab で plan モードなどに切り替える</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="files">
+      <h2><span class="num">9</span>キットの中身</h2>
+<pre><code>dev-setup-kit\
+├─ README.html          ← このガイド（人が読む）
+├─ README.md            ← GitHub のページに出る短い説明
+├─ CLAUDE.md            ← Claude が最初に読む指示
+├─ SETUP.md             ← Claude が実行する手順
+├─ auto-update\         ← 自動アップデートのスクリプト
+│   ├─ update-tools.ps1
+│   └─ register-task.ps1
+├─ skills\gemini-check\ ← Claude から Gemini を呼ぶスキル
+└─ templates\           ← CLAUDE.md のひな形</code></pre>
+      <p>サービスの仕様が変わっていたら、Claude に「最新の方法を調べてから進めて」と頼んでください。</p>
+      <p>公開場所：<code>https://github.com/shohe222/dev-setup-kit</code></p>
+    </section>
+
+    <footer>開発セットアップガイド · 2026 年 12 月版</footer>
+  </main>
+</div>
+<script>
+(function () {
+  document.querySelectorAll('button.copy[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy');
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = 'コピーしました';
+        setTimeout(function () { btn.textContent = old; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      }
+    });
+  });
+  var modes = ['auto', 'light', 'dark'];
+  var labels = { auto: '表示：自動', light: '表示：ライト', dark: '表示：ダーク' };
+  var btn = document.getElementById('themeBtn');
+  var mode = 'auto';
+  try { mode = localStorage.getItem('setup-guide-theme') || 'auto'; } catch (e) {}
+  var apply = function () {
+    if (mode === 'auto') { document.documentElement.removeAttribute('data-theme'); }
+    else { document.documentElement.setAttribute('data-theme', mode); }
+    btn.textContent = labels[mode];
+  };
+  apply();
+  btn.addEventListener('click', function () {
+    mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+    try { localStorage.setItem('setup-guide-theme', mode); } catch (e) {}
+    apply();
+  });
+})();
+</script>
+</body>
+</html>
