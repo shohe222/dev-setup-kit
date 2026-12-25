@@ -111,6 +111,7 @@ winget install --id <ID> -e --silent --accept-package-agreements --accept-source
    $u = "$env:USERDOMAIN\$env:USERNAME"
    Start-Process powershell.exe -Verb RunAs -Wait -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File','"C:\dev\自動アップデート\register-task.ps1"','-UserId',"`"$u`"")
    ```
+   - Antigravity CLI はユーザー用に入るアプリなので、管理者権限の winget では更新できない（終了コード -1978335107）。`update-tools.ps1` はこのアプリだけ、一時タスクを使って通常権限で更新する。
 4. 一度動かして結果を見せる：
    ```powershell
    Start-ScheduledTask -TaskName '開発ツール自動アップデート'

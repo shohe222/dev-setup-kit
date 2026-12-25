@@ -32,8 +32,50 @@ $packages = @(
     @{ Id = 'OpenJS.NodeJS.LTS';    Name = 'Node.js LTS' },
     @{ Id = 'Python.Python.3.13';   Name = 'Python 3.13' },
     @{ Id = 'ZedIndustries.Zed';    Name = 'Zed' },
-    @{ Id = 'Google.AntigravityCLI'; Name = 'Antigravity CLI' }
+    # UserScope: ユーザー用に入るアプリ。管理者権限の winget では更新できない (0x8A15007D)
+    @{ Id = 'Google.AntigravityCLI'; Name = 'Antigravity CLI'; UserScope = $true }
 )
+
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
+    [Security.Principal.WindowsBuiltInRole]::Administrator)
+
+# winget の出力 (UTF-8) がログで文字化けしないようにする
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+
+# winget upgrade を通常権限で実行する。一時タスクを作って動かし、終わったら消す。
+function Invoke-UpgradeAsUser([string]$id) {
+    $name = "dev-tools-update-user-$PID"
+    $base = Join-Path $env:TEMP $name
+    $outFile = "$base.out.txt"; $codeFile = "$base.code.txt"
+    Remove-Item $outFile, $codeFile -Force -ErrorAction SilentlyContinue
+    $child = @"
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+winget upgrade --id $id -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-File -FilePath '$($outFile.Replace("'", "''"))' -Encoding utf8
+Set-Content -Path '$($codeFile.Replace("'", "''"))' -Value `$LASTEXITCODE
+"@
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($child))
+    try {
+        $action = New-ScheduledTaskAction -Execute 'powershell.exe' `
+            -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand $encoded"
+        $who = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) `
+            -LogonType Interactive -RunLevel Limited
+        $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+            -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
+        Register-ScheduledTask -TaskName $name -Action $action -Principal $who -Settings $set -Force -ErrorAction Stop | Out-Null
+        Start-ScheduledTask -TaskName $name -ErrorAction Stop
+        $deadline = (Get-Date).AddMinutes(10)
+        while (-not (Get-Content $codeFile -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
+        $c = Get-Content $codeFile -ErrorAction SilentlyContinue | Select-Object -First 1
+        $lines = @(Get-Content $outFile -Encoding UTF8 -ErrorAction SilentlyContinue)
+        if ($c) { return @{ Code = [int]$c; Output = $lines } }
+        return @{ Code = -1; Output = $lines + '通常権限での更新が 10 分以内に終わりませんでした' }
+    } catch {
+        return @{ Code = -1; Output = @("通常権限での実行に失敗: $($_.Exception.Message)") }
+    } finally {
+        Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue
+        Remove-Item $outFile, $codeFile -Force -ErrorAction SilentlyContinue
+    }
+}
 
 $results = New-Object System.Collections.Generic.List[string]
 Update-Path
@@ -43,8 +85,13 @@ foreach ($p in $packages) {
     $status = ''
     for ($try = 1; $try -le 3; $try++) {
         Write-Log "winget upgrade $($p.Id) (試行 $try)"
-        $out = winget upgrade --id $p.Id -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1
-        $code = $LASTEXITCODE
+        if ($p.UserScope -and $isAdmin) {
+            $r = Invoke-UpgradeAsUser $p.Id
+            $out = $r.Output; $code = $r.Code
+        } else {
+            $out = winget upgrade --id $p.Id -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1
+            $code = $LASTEXITCODE
+        }
         $out | Where-Object { $_ -match '\S' -and $_ -notmatch '^\s*[-\\|/]\s*$' -and $_ -notmatch '█|▒' } |
             ForEach-Object { Add-Content -Path $logFile -Value "    $_" -Encoding UTF8 }
         if ($code -eq 0)                  { $status = '更新しました'; break }
